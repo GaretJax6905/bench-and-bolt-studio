@@ -19,38 +19,41 @@ Legend: **Proposed**, **Agreed**, **Implemented**, **Checked**. "Simulated custo
 ## Review 1 — Plan {#review-1}
 
 - **Customer:** Bench & Bolt (`scenarios/repair-shop.md`). Picked by Tom; Mo to confirm.
-- **Two options:** A · Staff intake vs. B · Rider intake. **Proposed:** A, local only, because it has one operating role and no public permission boundary to build in the time left. *Team reason and simulated-customer agreement: Pending.*
-- **Stories:** four proposed from the kit (see SPEC). *Agreement: Pending.*
-- **Data and statuses:** see SPEC "Data" and "Statuses".
-- **Owners and reviewers:** Tom = A (intake), reviewed by Mo; Mo = B (queue/status), reviewed by Tom.
-- **Story → feature → check:** Story 1 Intake → `POST /inquiries` + `validation.py` → `tests/test_intake.py::test_invalid_inquiry_creates_no_record`.
-- **Planned checks:** keyboard and phone, synthetic data only (privacy), measure = valid inquiries saved vs. invalid ones rejected with zero records.
-- **Real peer review:** Pending (issue link).
-- Changed: · Checked: · Next:
+- **Discovery (2026-12-06):** Tom interviewed the simulated customer (Claude playing Maya from the course kit; Tom's messages drafted with AI help and reviewed by Tom). Need: lost requests, so one coordinator queue with an honest status.
+- **Two options compared:** A · Staff intake vs. B · Rider intake. **Chose A, local:** it fixes dropped requests fastest with one screen, skips building a public form with sign-in and permissions, and keeps the preferred day from looking like a booking. *Simulated customer agreed.* Option B is deferred.
+- **Stories (agreed with the simulated customer; Mo to confirm):** 1 Capture · 2 Decide · 3 Complete, server-enforced · 4 Same status everywhere + restart. Details and checks are in the [SPEC](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/SPEC.md#stories).
+- **Data and statuses:** Pending review → Accepted | Declined; Accepted → Completed; Completed and Declined are final. Accepted ≠ booked or charged.
+- **Deferred:** status filter, rider intake. **Open questions:** daily volume, rider channels, rush rules, floor devices.
+- **Owners and reviewers:** Tom = A (intake), reviewed by Mo; Mo = B (transitions), reviewed by Tom.
+- **Story → feature → check:** Story 1 Capture → `POST /inquiries` + `validation.py` → `tests/test_intake.py::test_invalid_inquiry_creates_no_record`.
+- **Planned checks:** keyboard and phone (run, see Review 2), synthetic data only (privacy), measure = valid inquiries saved vs. invalid ones rejected with zero records saved.
+- **Real classmate review:** Pending (issue link).
+- **Changed:** customer chosen, Option A agreed, 4 stories agreed with the simulated customer. **Checked:** stories mapped to tests in the SPEC. **Next:** Mo confirms; real classmate review.
 
 ## Review 2 — First Working Slice {#review-2}
 
-- **Slice:** a valid inquiry is saved as Pending review and appears in the coordinator queue. Invalid input saves nothing. The record survives a restart.
-- **Evidence:** `tests/test_intake.py` (14 passing locally on 2026-12-06; see Actions for CI).
-- **Built by:** Tom: intake form, validator strategy, receipt, read-only queue starter, SQLite scaffold. Mo: Pending.
-- **Checked by:** Pending (Mo).
-- **Design pattern:** validator strategy (see SPEC "Design decisions").
+- **Slice:** a valid inquiry is saved as Pending review and appears in the coordinator queue. Invalid input saves nothing. The record survives an app restart.
+- **Automated evidence:** `tests/test_intake.py` + `tests/test_transitions.py::test_queue_and_receipt_show_same_status`: 16 passing (CI on every push).
+- **Keyboard and phone check (2026-12-06, automated with Playwright, [script](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/a11y_check.py)):** the skip link works; tab order is rider → bike → problem → day → Save; a keyboard-only invalid submit shows `role="alert"` errors and keeps what was typed; a keyboard-only valid submit reaches the receipt; focus is visible; there's no horizontal scroll at 375 px ([phone intake](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/phone_intake.png), [phone queue](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/phone_queue.png)). 10/10 pass. *Automated, not a person on a real phone.*
+- **Built by:** Tom: intake form, validator strategy, receipt, read-only queue starter, SQLite scaffold, tests (code drafted with Claude, reviewed by Tom). Mo: Pending.
+- **Checked by:** CI + Tom's keyboard and phone script. Mo's review: Pending.
+- **Design pattern:** validator strategy vs. one if/elif block (see [SPEC](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/SPEC.md#design-decisions)).
 - **Real classmate try:** Pending (issue link).
-- Changed: · Checked: · Next:
+- **Changed:** intake slice built and pushed. **Checked:** 16 tests + 10 keyboard and phone checks. **Next:** Mo's review, then Mo's transitions.
 
 ## Review 3 — Integrated Build {#review-3}
 
-- Request stored → queue → status change → handoff: Pending (Mo's slice B).
-- Rejected action (e.g. complete a Pending review inquiry): Pending.
-- Restart check: Pending.
-- Customer change request ("Needs follow-up" flag), implement or defer: Not introduced.
-- Real peer observations: Pending · Teammate check: Pending.
-- Changed: · Checked: · Next:
+- **Request stored → queue → status change → handoff:** Pending (Mo's slice B). Tom wrote the acceptance tests as reviewer/QA: `tests/test_transitions.py` (marked expected-failure until the route exists).
+- **Rejected action:** test written (`test_rejected_transition_leaves_record_unchanged`: Pending review → Completed, and changes to final statuses, must return 409 and leave the record unchanged). Implementation Pending.
+- **Restart check after a status change:** test written; Pending.
+- **Customer change request ("Needs follow-up" flag), implement or defer:** Not introduced. Ask after the first slice is reviewed.
+- **Real peer observations:** Pending · **Teammate check:** Pending.
+- **Changed:** · **Checked:** · **Next:**
 
 ## Review 4 — Improve and Hand Off {#review-4}
 
-- Setup steps and one task to try: [README](https://github.com/GaretJax6905/bench-and-bolt-studio#try-this-task).
-- Real peer issue → fix → retest: Pending.
-- Stories checked with the simulated customer (labeled separately): Pending.
-- Tests, each teammate's contribution, who checked it, what still needs work: Pending.
-- Changed: · Checked: · Next:
+- **Setup steps and one task to try:** [README](https://github.com/GaretJax6905/bench-and-bolt-studio#try-this-task).
+- **Real peer issue → fix → retest:** Pending.
+- **Stories checked with the simulated customer (labeled separately):** Pending.
+- **Tests, each teammate's contribution, who checked it, what still needs work:** Pending.
+- **Changed:** · **Checked:** · **Next:**
