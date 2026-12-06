@@ -12,6 +12,20 @@
 </dl>
 
 {% include "_error_banner.html" %}
+{% if allowed_statuses %}
+<form method="post" action="{{ url_for('update_status', inquiry_id=inquiry.id) }}" aria-label="Change inquiry status">
+  {% for status in allowed_statuses %}
+  <button type="submit" name="to" value="{{ status }}">{{ {"accepted": "Accept", "declined": "Decline", "completed": "Complete"}[status] }}</button>
+  {% endfor %}
+</form>
+{% endif %}
+<h2>Status history</h2>
+<ol>
+  <li>{{ inquiry.created_at }} UTC · Pending review</li>
+  {% for entry in history %}
+  <li>{{ entry.changed_at }} UTC · {{ STATUS_LABELS[entry.previous_status] }} → {{ STATUS_LABELS[entry.new_status] }}</li>
+  {% endfor %}
+</ol>
 <p class="note" data-next-step>Next step: {{ next_step(inquiry.status) }}</p>
 <p><a href="{{ url_for('queue') }}">Go to the coordinator queue</a></p>
 {% endblock %}
