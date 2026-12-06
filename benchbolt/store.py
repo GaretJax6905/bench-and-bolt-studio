@@ -22,6 +22,13 @@ STATUS_LABELS = {
     "completed": "Completed",
 }
 
+ALLOWED_TRANSITIONS = {
+    PENDING_REVIEW: ("accepted", "declined"),
+    "accepted": ("completed",),
+    "declined": (),
+    "completed": (),
+}
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS inquiries (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,11 +40,20 @@ CREATE TABLE IF NOT EXISTS inquiries (
                   CHECK (status IN ('pending_review', 'accepted', 'declined', 'completed')),
     created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS status_history (
+    id INTEGER PRIMARY KEY,
+    inquiry_id INTEGER NOT NULL REFERENCES inquiries(id),
+    previous_status TEXT NOT NULL,
+    new_status TEXT NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS status_history_inquiry ON status_history(inquiry_id, id);
 """
 
 
 def _connect(db_path):
     conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -81,3 +97,35 @@ def list_inquiries(db_path):
 def count_inquiries(db_path):
     with closing(_connect(db_path)) as conn:
         return conn.execute("SELECT COUNT(*) FROM inquiries").fetchone()[0]
+
+
+def change_status(db_path, inquiry_id, target):
+    """Return the HTTP outcome and save an allowed transition with its history."""
+    with closing(_connect(db_path)) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            "SELECT status FROM inquiries WHERE id = ?", (inquiry_id,)
+        ).fetchone()
+        if row is None:
+            return 404
+        if target not in STATUSES:
+            return 400
+        previous = row["status"]
+        if target not in ALLOWED_TRANSITIONS[previous]:
+            return 409
+        conn.execute("UPDATE inquiries SET status = ? WHERE id = ?", (target, inquiry_id))
+        conn.execute(
+            "INSERT INTO status_history (inquiry_id, previous_status, new_status)"
+            " VALUES (?, ?, ?)",
+            (inquiry_id, previous, target),
+        )
+        return 303
+
+
+def list_status_history(db_path, inquiry_id):
+    with closing(_connect(db_path)) as conn:
+        return conn.execute(
+            "SELECT previous_status, new_status, changed_at"
+            " FROM status_history WHERE inquiry_id = ? ORDER BY id",
+            (inquiry_id,),
+        ).fetchall()
