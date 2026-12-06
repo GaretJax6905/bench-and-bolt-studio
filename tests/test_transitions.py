@@ -1,9 +1,6 @@
 """Slice B acceptance checks (stories 2-4), written by Tom as reviewer/QA.
 
-Mo owns the implementation. These are marked xfail(strict=True) until the
-`POST /inquiries/<id>/status` route exists. When Mo's code makes them pass,
-pytest reports XPASS as a failure. That's the signal to delete the marker.
-If Mo picks a different route or field names, update the `change_status` helper.
+Checks cover the live status route and persistence.
 """
 
 import pytest
@@ -17,9 +14,6 @@ VALID = {
     "preferred_day": "Tuesday",
 }
 
-SLICE_B_PENDING = pytest.mark.xfail(
-    strict=True, reason="Mo's slice B (status transitions) not built yet"
-)
 
 
 @pytest.fixture
@@ -37,7 +31,6 @@ def new_inquiry(client):
     return int(location.rstrip("/").split("/")[-1])
 
 
-@SLICE_B_PENDING
 @pytest.mark.integration
 def test_target_status_is_normalized_to_lowercase(client, db_path):
     inquiry_id = new_inquiry(client)
@@ -71,7 +64,6 @@ def test_queue_and_receipt_show_same_status(client):
 
 # ---- Stories 2-3: allowed transitions -------------------------------------
 
-@SLICE_B_PENDING
 @pytest.mark.integration
 @pytest.mark.parametrize(
     "path",
@@ -85,7 +77,6 @@ def test_allowed_transition(client, db_path, path):
 
 # ---- Story 3: server rejects disallowed transitions, record unchanged -----
 
-@SLICE_B_PENDING
 @pytest.mark.integration
 @pytest.mark.parametrize(
     ("setup_path", "attempt"),
@@ -111,7 +102,6 @@ def test_rejected_transition_leaves_record_unchanged(client, db_path, setup_path
     assert store.get_inquiry(db_path, inquiry_id) == before
 
 
-@SLICE_B_PENDING
 @pytest.mark.integration
 def test_unknown_target_status_is_rejected(client, db_path):
     inquiry_id = new_inquiry(client)
@@ -121,13 +111,11 @@ def test_unknown_target_status_is_rejected(client, db_path):
 
 @pytest.mark.integration
 def test_unknown_inquiry_is_404(client):
-    # Passes today only because the route doesn't exist yet; keeps Mo's route honest later.
     assert change_status(client, 9999, "accepted").status_code == 404
 
 
 # ---- Story 4: a changed status survives restart and matches everywhere ----
 
-@SLICE_B_PENDING
 @pytest.mark.integration
 def test_status_change_survives_restart(db_path):
     first = create_app(db_path).test_client()
@@ -139,3 +127,19 @@ def test_status_change_survives_restart(db_path):
     queue = restarted.get("/queue").get_data(as_text=True)
     assert 'data-status="completed"' in receipt
     assert 'data-status="completed"' in queue
+
+@pytest.mark.integration
+def test_history_records_only_successful_changes_after_restart(db_path):
+    client = create_app(db_path).test_client()
+    inquiry_id = new_inquiry(client)
+    assert change_status(client, inquiry_id, "completed").status_code == 409
+    assert change_status(client, inquiry_id, "accepted").status_code == 303
+    assert change_status(client, inquiry_id, "completed").status_code == 303
+
+    client = create_app(db_path).test_client()
+    response = client.get(f"/inquiries/{inquiry_id}")
+    page = response.get_data(as_text=True)
+    assert "Status history" in page
+    assert "Pending review → Accepted" in page
+    assert "Accepted → Completed" in page
+    assert len(store.list_status_history(db_path, inquiry_id)) == 2

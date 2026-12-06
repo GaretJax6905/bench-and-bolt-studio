@@ -40,15 +40,33 @@ def create_app(db_path=None):
 
     @app.get("/inquiries/<int:inquiry_id>")
     def receipt(inquiry_id):
-        inquiry = store.get_inquiry(app.config["DB_PATH"], inquiry_id)
+        return render_receipt(inquiry_id)
+
+    def render_receipt(inquiry_id, banner_error=None):
+        db_path = app.config["DB_PATH"]
+        inquiry = store.get_inquiry(db_path, inquiry_id)
         if inquiry is None:
             abort(404)
-        return render_template("receipt.html", inquiry=inquiry)
+        return render_template(
+            "receipt.html",
+            inquiry=inquiry,
+            banner_error=banner_error,
+            allowed_statuses=store.ALLOWED_TRANSITIONS[inquiry["status"]],
+            history=store.list_status_history(db_path, inquiry_id),
+        )
 
     # ---- Slice B: coordinator queue (owner: Mo) ----------------------------
-    # Read-only starting point so a saved inquiry shows up in the queue.
-    # Mo adds: accept / decline / complete transitions, rejected transitions,
-    # status history, and the queue/receipt consistency checks.
+    @app.post("/inquiries/<int:inquiry_id>/status")
+    def update_status(inquiry_id):
+        target = request.form.get("to", "").strip().lower()
+        outcome = store.change_status(app.config["DB_PATH"], inquiry_id, target)
+        if outcome == 404:
+            abort(404)
+        if outcome == 400:
+            return render_receipt(inquiry_id, "Choose a valid status."), 400
+        if outcome == 409:
+            return render_receipt(inquiry_id, "That status change is unavailable."), 409
+        return redirect(url_for("receipt", inquiry_id=inquiry_id), code=303)
 
     @app.get("/queue")
     def queue():
