@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Inquiry #{{ inquiry.id }}{% endblock %}
+{% block content %}
+<h1>Inquiry #{{ inquiry.id }}</h1>
+<p>Status: <strong data-status="{{ inquiry.status }}">{{ STATUS_LABELS[inquiry.status] }}</strong></p>
+
+<dl>
+  <dt>Rider label</dt><dd>{{ inquiry.rider_label }}</dd>
+  <dt>Bike type</dt><dd>{{ inquiry.bike_type|capitalize }}</dd>
+  <dt>Problem</dt><dd>{{ inquiry.problem }}</dd>
+  <dt>Preferred day</dt><dd>{{ inquiry.preferred_day or "None given" }}{% if inquiry.preferred_day %} <em>(preference only, not confirmed)</em>{% endif %}</dd>
+</dl>
+
+<p class="note">
+  {% if inquiry.status == 'pending_review' %}
+  Next step: the coordinator reviews this inquiry. It is not yet accepted, no time is reserved and nothing has been charged.
+  {% else %}
+  Saved status shown above. No appointment or payment is implied.
+  {% endif %}
+</p>
+<p><a href="{{ url_for('queue') }}">Go to the coordinator queue</a></p>
+{% endblock %}

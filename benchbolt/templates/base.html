@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bench &amp; Bolt{% endblock %} · Bench &amp; Bolt</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; line-height: 1.5; color: #1b1b1b; }
+    a { color: #0b5394; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; }
+    nav a { margin-right: 1rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input, select, textarea { font: inherit; width: 100%; padding: .4rem; box-sizing: border-box; }
+    button { font: inherit; margin-top: 1rem; padding: .5rem 1rem; }
+    .hint { font-size: .9rem; color: #555; margin: .2rem 0 0; }
+    .errors { border: 2px solid #b00020; padding: .5rem 1rem; color: #b00020; }
+    .note { background: #fff6d6; padding: .5rem 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; border-bottom: 1px solid #ccc; padding: .4rem; vertical-align: top; }
+    :focus-visible { outline: 3px solid #0b5394; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header>
+    <p><strong>Bench &amp; Bolt</strong> · repair inquiry queue <em>(fictional shop, synthetic data)</em></p>
+    <nav><a href="{{ url_for('intake_form') }}">New inquiry</a><a href="{{ url_for('queue') }}">Coordinator queue</a></nav>
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

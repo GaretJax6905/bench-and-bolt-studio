@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}New inquiry{% endblock %}
+{% block content %}
+<h1>Log a walk-in repair inquiry</h1>
+
+{% if errors %}
+<div class="errors" role="alert" id="form-errors">
+  <p><strong>Nothing was saved. Please fix:</strong></p>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('create_inquiry') }}" novalidate>
+  <label for="rider_label">Rider label</label>
+  <input id="rider_label" name="rider_label" maxlength="40" value="{{ form.get('rider_label', '') }}" aria-describedby="rider_hint">
+  <p class="hint" id="rider_hint">Synthetic label only, e.g. "Rider 12". No real names or contact details.</p>
+
+  <label for="bike_type">Bike type</label>
+  <select id="bike_type" name="bike_type">
+    <option value="">Choose…</option>
+    {% for b in bike_types %}
+    <option value="{{ b }}" {% if form.get('bike_type') == b %}selected{% endif %}>{{ b|capitalize }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="problem">Problem description</label>
+  <textarea id="problem" name="problem" rows="4" maxlength="240" aria-describedby="problem_hint">{{ form.get('problem', '') }}</textarea>
+  <p class="hint" id="problem_hint">Required, up to 240 characters.</p>
+
+  <label for="preferred_day">Preferred day (optional)</label>
+  <input id="preferred_day" name="preferred_day" maxlength="40" value="{{ form.get('preferred_day', '') }}" aria-describedby="day_hint">
+  <p class="hint" id="day_hint">A preference only. It is not an appointment.</p>
+
+  <button type="submit">Save inquiry</button>
+</form>
+{% endblock %}

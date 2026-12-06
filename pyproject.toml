@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "unit: fast checks of one function",
+    "integration: real Flask routes with a real SQLite file",
+]

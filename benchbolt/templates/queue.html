@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Coordinator queue{% endblock %}
+{% block content %}
+<h1>Coordinator queue</h1>
+{% if inquiries %}
+<table>
+  <caption class="hint">Oldest first. Starter view; status actions are Mo's slice (pending).</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Rider</th><th scope="col">Bike</th><th scope="col">Problem</th><th scope="col">Preferred day</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for i in inquiries %}
+  <tr data-id="{{ i.id }}">
+    <td><a href="{{ url_for('receipt', inquiry_id=i.id) }}">#{{ i.id }}</a></td>
+    <td>{{ i.rider_label }}</td>
+    <td>{{ i.bike_type|capitalize }}</td>
+    <td>{{ i.problem }}</td>
+    <td>{{ i.preferred_day or "—" }}</td>
+    <td data-status="{{ i.status }}">{{ STATUS_LABELS[i.status] }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No inquiries yet. <a href="{{ url_for('intake_form') }}">Log one</a>.</p>
+{% endif %}
+{% endblock %}
