@@ -11,12 +11,7 @@
   <dt>Preferred day</dt><dd>{{ inquiry.preferred_day or "None given" }}{% if inquiry.preferred_day %} <em>(preference only, not confirmed)</em>{% endif %}</dd>
 </dl>
 
-<p class="note">
-  {% if inquiry.status == 'pending_review' %}
-  Next step: the coordinator reviews this inquiry. It is not yet accepted, no time is reserved and nothing has been charged.
-  {% else %}
-  Saved status shown above. No appointment or payment is implied.
-  {% endif %}
-</p>
+{% include "_error_banner.html" %}
+<p class="note" data-next-step>Next step: {{ next_step(inquiry.status) }}</p>
 <p><a href="{{ url_for('queue') }}">Go to the coordinator queue</a></p>
 {% endblock %}

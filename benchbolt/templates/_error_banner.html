@@ -1,0 +1,7 @@
+{# Shared inline error banner. A rejected status change (409) renders the page
+   with `banner_error` set, never raw text. Used by queue and request pages. #}
+{% if banner_error %}
+<div class="errors" role="alert" data-banner="error">
+  <p><strong>Not changed.</strong> {{ banner_error }}</p>
+</div>
+{% endif %}

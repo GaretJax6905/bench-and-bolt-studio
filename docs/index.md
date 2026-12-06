@@ -33,13 +33,13 @@ Legend: **Proposed**, **Agreed**, **Implemented**, **Checked**. "Simulated custo
 ## Review 2 — First Working Slice {#review-2}
 
 - **Slice:** a valid inquiry is saved as Pending review and appears in the coordinator queue. Invalid input saves nothing. The record survives an app restart.
-- **Automated evidence:** `tests/test_intake.py` + `tests/test_transitions.py::test_queue_and_receipt_show_same_status`: 16 passing (CI on every push).
+- **Automated evidence:** `tests/test_intake.py` + `tests/test_transitions.py::test_queue_and_receipt_show_same_status`: 27 passing, 11 waiting on Mo (CI on every push).
 - **Keyboard and phone check (2026-12-06, automated with Playwright, [script](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/a11y_check.py)):** the skip link works; tab order is rider → bike → problem → day → Save; a keyboard-only invalid submit shows `role="alert"` errors and keeps what was typed; a keyboard-only valid submit reaches the receipt; focus is visible; there's no horizontal scroll at 375 px ([phone intake](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/phone_intake.png), [phone queue](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/checks/phone_queue.png)). 10/10 pass. *Automated, not a person on a real phone.*
 - **Built by:** Tom: intake form, validator strategy, receipt, read-only queue starter, SQLite scaffold, tests (code drafted with Claude, reviewed by Tom). Mo: Pending.
 - **Checked by:** CI + Tom's keyboard and phone script. Mo's review: Pending.
 - **Design pattern:** validator strategy vs. one if/elif block (see [SPEC](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/SPEC.md#design-decisions)).
 - **Real classmate try:** Pending (issue link).
-- **Changed:** intake slice built and pushed. **Checked:** 16 tests + 10 keyboard and phone checks. **Next:** Mo's review, then Mo's transitions.
+- **Changed:** intake slice built and pushed. **Checked:** 27 tests + 10 keyboard and phone checks; review notes applied (canonical statuses, shared next step, sort order, 409 banner). **Next:** Mo's review, then Mo's transitions.
 
 ## Review 3 — Integrated Build {#review-3}
 

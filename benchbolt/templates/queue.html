@@ -2,10 +2,11 @@
 {% block title %}Coordinator queue{% endblock %}
 {% block content %}
 <h1>Coordinator queue</h1>
+{% include "_error_banner.html" %}
 {% if inquiries %}
 <table>
   <caption class="hint">Oldest first. Starter view; status actions are Mo's slice (pending).</caption>
-  <thead><tr><th scope="col">ID</th><th scope="col">Rider</th><th scope="col">Bike</th><th scope="col">Problem</th><th scope="col">Preferred day</th><th scope="col">Status</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Rider</th><th scope="col">Bike</th><th scope="col">Problem</th><th scope="col">Preferred day</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
   <tbody>
   {% for i in inquiries %}
   <tr data-id="{{ i.id }}">
@@ -15,6 +16,7 @@
     <td>{{ i.problem }}</td>
     <td>{{ i.preferred_day or "—" }}</td>
     <td data-status="{{ i.status }}">{{ STATUS_LABELS[i.status] }}</td>
+    <td data-next-step>{{ next_step(i.status) }}</td>
   </tr>
   {% endfor %}
   </tbody>

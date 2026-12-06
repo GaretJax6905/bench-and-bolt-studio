@@ -27,8 +27,11 @@ agreed · **Implemented** = code exists · **Checked** = a real test or run show
 | bike_type | `city`, `road` or `other` | Implemented, Checked |
 | problem | 1–240 non-blank characters | Implemented, Checked |
 | preferred_day | optional, ≤ 40 chars, never shown as confirmed | Implemented, Checked |
-| status | see below | Pending review implemented; rest Pending (Mo) |
-| created_at / creation order | set by the database | Implemented |
+| status | canonical lowercase only: `pending_review`, `accepted`, `declined`, `completed`. The database CHECK rejects anything else (e.g. `Accepted`). | CHECK Implemented, Checked; transitions Pending (Mo) |
+| created_at | set by the database | Implemented |
+
+**Queue sort order:** `created_at` ascending (oldest first), `id` ascending as the tie-break for
+same-second inserts. Implemented, Checked (`test_queue_is_oldest_first`).
 
 ## Statuses (kit rules, agreed)
 
@@ -36,13 +39,30 @@ agreed · **Implemented** = code exists · **Checked** = a real test or run show
 `Completed` and `Declined` are final. Accepted means the shop agreed to take the job.
 It does not reserve a time or charge anything.
 
-**Proposed route contract for Mo's slice** (Mo may change it; update the tests to match):
+### Route contract: **Proposed, Mo to agree** (issue #1)
+
+The tests in `tests/test_transitions.py` were written against this draft ahead of agreement.
+If Mo changes the route, field name or codes, we update the contract here first, then the
+tests, then the code.
+
 `POST /inquiries/<id>/status` with form field `to` = `accepted` | `declined` | `completed`.
+- `to` is trimmed and lowercased before lookup, so `Accepted` becomes `accepted`. Only canonical
+  values are ever written; the database CHECK is the backstop.
 - Allowed transition → save, then `303` redirect to the inquiry page.
-- Disallowed transition → `409 Conflict` with a clear message; **stored record unchanged**.
-- Unknown id → `404`. Unknown target status → `400`.
+- Disallowed transition → `409 Conflict` that re-renders the page with the shared inline error
+  banner (`_error_banner.html`, `role="alert"`, `data-banner="error"`), not raw text;
+  **stored record unchanged**.
+- Unknown id → `404`. Unknown target status → `400` (same banner).
 The rule must be checked on the server against the *saved* status, in one place
-(e.g. an `ALLOWED_TRANSITIONS` map: the "workflow state boundary" pattern the course suggests).
+(an `ALLOWED_TRANSITIONS` map: the "workflow state boundary" pattern the course suggests).
+
+### Planned: `needs_follow_up` flag (kit change request, not yet introduced)
+
+Documented now so Mo's state boundary doesn't need a rewrite. If the team agrees to it later:
+a boolean column, default `false`, separate from `status` (not a fifth status). Can be set or
+cleared only while `pending_review`. On Accept or Decline, the transition does **not** touch the
+flag; it stays saved and visible but read-only. So `ALLOWED_TRANSITIONS` only governs `status`,
+and a separate guard ("flag editable only when status is pending_review") governs the flag.
 
 | Transition | Status |
 |---|---|
@@ -65,10 +85,18 @@ it works; the checks are.
 3. **Complete, server-enforced.** An Accepted job moves to Completed. Skipped steps and changes
    to a final status are rejected by the server; the saved record doesn't change.
    Checks: `tests/test_transitions.py::test_rejected_transition_leaves_record_unchanged`. **Pending (Mo).**
-4. **Same status everywhere + restart.** The queue and the request page show the same saved
-   status and next step, with no booking or price cues, after a full app restart.
-   Checks: `test_record_survives_app_restart`, `test_queue_and_receipt_show_same_status`
-   (Pending review: **Checked**); after a transition: `test_status_change_survives_restart` (**Pending, Mo**).
+4. **Same status everywhere + restart**, split into two explicit rules:
+   - **4a · One source for display.** The queue and the request page both read the same saved
+     record and render the next step through one shared helper, `display.next_step(status)`.
+     No booking or price wording.
+     Checks: `test_queue_and_request_page_use_same_next_step`,
+     `test_next_step_never_promises_booking_or_price`, `test_queue_and_receipt_show_same_status`.
+     **Implemented, Checked** for Pending review; after transitions: Pending (Mo).
+   - **4b · Restart durability.** Records live in a file-backed SQLite database
+     (`instance/benchbolt.db` or `BENCHBOLT_DB`), never in memory. A new app process on the same
+     file sees the same records and statuses.
+     Checks: `test_record_survives_app_restart` (**Checked**);
+     `test_status_change_survives_restart` (**Pending, Mo**).
 
 ## Change request (kit)
 
@@ -92,8 +120,16 @@ Introduce it only after the first working slice, and before the protected finish
   testable on its own and shows every error at once. The cost is a bit more indirection for
   four fields.
   - *AI suggestion:* Claude proposed and drafted the strategy list and the tests.
-  - *Tom's inspection:* Pending. Tom to record in his own words what he checked and what
-    he'd do differently.
+  - *Tom's inspection (2026-12-06):* Reviewing the spec and tests, Tom said he would have
+    agreed on the `POST /inquiries/<id>/status` contract **before** writing tests; enforced
+    canonical lowercase statuses in the database so casing mismatches can't break transitions;
+    split Story 4 into a shared next-step helper (4a) and file-backed SQLite durability (4b);
+    required a 409 to render an inline error banner instead of raw text; documented queue sort
+    order (`created_at` ascending); and specified how the upcoming `needs_follow_up` flag behaves
+    on Accept so the state boundary doesn't need a rewrite.
+  - *What changed because of it:* status CHECK constraint, `display.next_step`, the
+    `_error_banner.html` partial, `ORDER BY created_at, id`, the contract marked "Mo to agree",
+    the flag section above, plus tests in `tests/test_rules.py` and `tests/test_transitions.py`.
 - **Persistence.** SQLite file (`instance/benchbolt.db`, or `BENCHBOLT_DB`). The queue and the
   receipt both read the same table. Mo owns this module going forward.
 - **Pattern B (Mo):** Pending. Suggested: one `ALLOWED_TRANSITIONS` map checked on the server.

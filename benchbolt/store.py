@@ -10,6 +10,11 @@ from contextlib import closing
 
 PENDING_REVIEW = "pending_review"
 
+# Canonical lowercase status values. The database CHECK below rejects anything else,
+# so a casing mismatch ("Accepted", "PENDING_REVIEW") fails loudly instead of
+# silently breaking transition lookups.
+STATUSES = ("pending_review", "accepted", "declined", "completed")
+
 STATUS_LABELS = {
     "pending_review": "Pending review",
     "accepted": "Accepted",
@@ -24,7 +29,8 @@ CREATE TABLE IF NOT EXISTS inquiries (
     bike_type     TEXT    NOT NULL CHECK (bike_type IN ('city', 'road', 'other')),
     problem       TEXT    NOT NULL,
     preferred_day TEXT    NOT NULL DEFAULT '',
-    status        TEXT    NOT NULL DEFAULT 'pending_review',
+    status        TEXT    NOT NULL DEFAULT 'pending_review'
+                  CHECK (status IN ('pending_review', 'accepted', 'declined', 'completed')),
     created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 """
@@ -66,9 +72,9 @@ def get_inquiry(db_path, inquiry_id):
 
 
 def list_inquiries(db_path):
-    """All inquiries in creation order (oldest first)."""
+    """All inquiries, created_at ascending (oldest first); id breaks same-second ties."""
     with closing(_connect(db_path)) as conn:
-        rows = conn.execute("SELECT * FROM inquiries ORDER BY id").fetchall()
+        rows = conn.execute("SELECT * FROM inquiries ORDER BY created_at ASC, id ASC").fetchall()
         return [dict(r) for r in rows]
 
 

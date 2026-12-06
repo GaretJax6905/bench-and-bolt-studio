@@ -5,6 +5,7 @@ import os
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from . import store
+from .display import next_step
 from .validation import BIKE_TYPES, validate_inquiry
 
 
@@ -18,7 +19,7 @@ def create_app(db_path=None):
 
     @app.context_processor
     def labels():
-        return {"STATUS_LABELS": store.STATUS_LABELS}
+        return {"STATUS_LABELS": store.STATUS_LABELS, "next_step": next_step}
 
     # ---- Slice A: staff intake (owner: Tom) --------------------------------
 

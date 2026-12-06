@@ -37,6 +37,14 @@ def new_inquiry(client):
     return int(location.rstrip("/").split("/")[-1])
 
 
+@SLICE_B_PENDING
+@pytest.mark.integration
+def test_target_status_is_normalized_to_lowercase(client, db_path):
+    inquiry_id = new_inquiry(client)
+    assert change_status(client, inquiry_id, "Accepted").status_code == 303
+    assert store.get_inquiry(db_path, inquiry_id)["status"] == "accepted"
+
+
 def change_status(client, inquiry_id, to):
     return client.post(f"/inquiries/{inquiry_id}/status", data={"to": to})
 
@@ -97,6 +105,9 @@ def test_rejected_transition_leaves_record_unchanged(client, db_path, setup_path
     resp = change_status(client, inquiry_id, attempt)
 
     assert resp.status_code == 409
+    page = resp.get_data(as_text=True)
+    assert 'data-banner="error"' in page          # inline banner, not raw text
+    assert "<html" in page.lower()
     assert store.get_inquiry(db_path, inquiry_id) == before
 
 
