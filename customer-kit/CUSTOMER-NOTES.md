@@ -8,9 +8,9 @@ Unzip the kit into this `customer-kit/` folder; keep this one notes file.
 
 - Team members / shared repository: Tom Moylan (GaretJax6905), Mo (moo29-sketch) · https://github.com/GaretJax6905/bench-and-bolt-studio
 - Selected scenario file and customer: `scenarios/repair-shop.md`, Maya Chen, Bench & Bolt (picked by Tom on 2026-12-06; **Mo to confirm**).
-- Current stage / next conversation: Discovery and scope agreement held 2026-12-06 (Tom, with Claude playing the customer). Next: after the first working slice, "Resume customer mode; read our notes" and ask for the one change request.
+- Current stage / next conversation: Integrated build done; change request deferred (Dec 6). Next: final acceptance conversation using the kit's acceptance prompt, after the real classmate review.
 - Authoritative spec link: [SPEC.md](../SPEC.md)
-- Protected finishing week starts: Pending; check the section schedule.
+- Protected finishing week starts: Dec 2, 2026 (section schedule: demo week Dec 2–11).
 
 ## Discovery and scope (session 1 · 2026-12-06 · Tom)
 
@@ -53,14 +53,26 @@ with AI help, then reviewed and sent by Tom. Mo was not present and confirms bel
   Mo = B (decisions/transitions), reviewed by Tom. See [SPEC.md](../SPEC.md#team-plan).
 - **Mo's confirmation:** Pending. Comment on the team issue to agree or propose changes.
 
-## Change request: Not introduced
+## Change request: Introduced Dec 6, 2026 — Deferred
 
-- First working slice and actual check links: Tom's intake slice checked by `tests/test_intake.py`
-  (CI: GitHub Actions). Full first slice (with Mo's review): Not yet evidenced.
-- Change introduced / team impact estimate: Pending.
-- Implement / defer decision and reason: Pending.
-- Customer's simulated scope agreement: Pending.
-- Actual implementation / check evidence: Not yet evidenced.
+- First working slice and actual check links: intake slice (`tests/test_intake.py`) and Mo's
+  transitions ([PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2), merged Dec 6).
+  39 pytest checks pass in CI, and the browser journey `checks/integrated_journey.py` passes 13/13 across an app restart.
+- Protected finishing week: **started.** The section schedule makes Dec 2–11 demo week ("build, review,
+  fix, and rehearse"), and the Review 3 brief says to freeze new scope before it. The change was first
+  requested on Dec 6, inside that week.
+- Change introduced (simulated customer): *"Could I mark a pending inquiry **Needs follow-up**, so I
+  can find the questions I still need to ask?"* A boolean flag, not another status.
+- Team impact estimate (Tom): new column (default false), a toggle on the request page allowed only while
+  Pending review and read-only after, shown in the queue and on the request page, plus tests for
+  set/clear, a rejected change after Accept/Decline, and restart. About half a day across both slices.
+  Design already documented in SPEC.md so the status rules don't need a rewrite.
+- **Implement / defer decision and reason: Deferred.** The kit says a change first reached in the
+  finishing week is recorded as deferred so the agreed promise gets finished. Our time goes to the
+  real classmate review, the fix and retest, and the demo.
+- Customer's simulated scope agreement: the simulated customer accepted the deferral. The four agreed stories stay the
+  promise; the flag is first on the later list.
+- Actual implementation / check evidence: none (deferred). Nothing is claimed as built.
 
 ## Final acceptance: Pending
 

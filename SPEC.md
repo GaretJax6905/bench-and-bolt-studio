@@ -39,7 +39,7 @@ same-second inserts. Implemented, Checked (`test_queue_is_oldest_first`).
 `Completed` and `Declined` are final. Accepted means the shop agreed to take the job.
 It does not reserve a time or charge anything.
 
-### Route contract: **Proposed, Mo to agree** (issue #1)
+### Route contract: **implemented by Mo as proposed** ([PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2))
 
 The tests in `tests/test_transitions.py` were written against this draft ahead of agreement.
 If Mo changes the route, field name or codes, we update the contract here first, then the
@@ -56,7 +56,7 @@ tests, then the code.
 The rule must be checked on the server against the *saved* status, in one place
 (an `ALLOWED_TRANSITIONS` map: the "workflow state boundary" pattern the course suggests).
 
-### Planned: `needs_follow_up` flag (kit change request, not yet introduced)
+### Planned: `needs_follow_up` flag (change request, deferred Dec 6)
 
 Documented now so Mo's state boundary doesn't need a rewrite. If the team agrees to it later:
 a boolean column, default `false`, separate from `status` (not a fifth status). Can be set or
@@ -96,12 +96,14 @@ it works; the checks are.
      (`instance/benchbolt.db` or `BENCHBOLT_DB`), never in memory. A new app process on the same
      file sees the same records and statuses.
      Checks: `test_record_survives_app_restart` (**Checked**);
-     `test_status_change_survives_restart` (**verified in PR #2**).
+     `test_status_change_survives_restart` (**verified in PR #2**); browser journey across a real restart
+     (`checks/integrated_journey.py`, 13/13, Dec 6).
 
 ## Change request (kit)
 
-"Needs follow-up" boolean flag, settable only while Pending review. **Not introduced yet.**
-Introduce it only after the first working slice, and before the protected finishing week.
+"Needs follow-up" boolean flag, settable only while Pending review. **Introduced Dec 6 and Deferred**:
+first reached during the protected finishing week (Dec 2–11), so we finish the agreed four stories
+instead. Impact estimate and reason are in CUSTOMER-NOTES. The planned behavior is kept below for later.
 
 ## Team plan
 
@@ -132,7 +134,8 @@ Introduce it only after the first working slice, and before the protected finish
     the flag section above, plus tests in `tests/test_rules.py` and `tests/test_transitions.py`.
 - **Persistence.** SQLite file (`instance/benchbolt.db`, or `BENCHBOLT_DB`). The queue and the
   receipt both read the same table. Mo owns this module going forward.
-- **Pattern B (Mo):** Pending. Suggested: one `ALLOWED_TRANSITIONS` map checked on the server.
+- **Pattern B (Mo): workflow state boundary.** `ALLOWED_TRANSITIONS` maps each saved status to its legal next
+  statuses; SQLite saves the status change and its history entry together (see the project record, Review 3).
 
 ## Accessibility / phone checks
 
