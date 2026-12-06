@@ -27,7 +27,7 @@ agreed · **Implemented** = code exists · **Checked** = a real test or run show
 | bike_type | `city`, `road` or `other` | Implemented, Checked |
 | problem | 1–240 non-blank characters | Implemented, Checked |
 | preferred_day | optional, ≤ 40 chars, never shown as confirmed | Implemented, Checked |
-| status | canonical lowercase only: `pending_review`, `accepted`, `declined`, `completed`. The database CHECK rejects anything else (e.g. `Accepted`). | CHECK Implemented, Checked; transitions Pending (Mo) |
+| status | canonical lowercase only: `pending_review`, `accepted`, `declined`, `completed`. The database CHECK rejects anything else (e.g. `Accepted`). | CHECK and transitions implemented and verified |
 | created_at | set by the database | Implemented |
 
 **Queue sort order:** `created_at` ascending (oldest first), `id` ascending as the tie-break for
@@ -67,10 +67,10 @@ and a separate guard ("flag editable only when status is pending_review") govern
 | Transition | Status |
 |---|---|
 | new → Pending review | Implemented, Checked (Tom) |
-| Pending review → Accepted / Declined | Pending (Mo); test written by Tom (expected failure until built) |
-| Accepted → Completed | Pending (Mo); test written |
-| Pending review → Completed **rejected**, store unchanged | Pending (Mo); test written |
-| any change from Completed / Declined **rejected** | Pending (Mo); test written |
+| Pending review → Accepted / Declined | Implemented by Mo, verified by Tom in [PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2) |
+| Accepted → Completed | Implemented by Mo, verified by Tom in [PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2) |
+| Pending review → Completed **rejected**, store unchanged | Implemented by Mo, verified by Tom in [PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2) |
+| any change from Completed / Declined **rejected** | Implemented by Mo, verified by Tom in [PR #2](https://github.com/GaretJax6905/bench-and-bolt-studio/pull/2) |
 
 ## Stories
 
@@ -81,22 +81,22 @@ it works; the checks are.
    The preferred day is shown only as a preference.
    Checks: `tests/test_intake.py` (all). **Implemented, Checked (Tom).**
 2. **Decide.** The coordinator moves a Pending review request to Accepted or Declined.
-   Checks: `tests/test_transitions.py::test_allowed_transition`. **Pending (Mo).**
+   Checks: `tests/test_transitions.py::test_allowed_transition`. **Implemented and checked in PR #2.**
 3. **Complete, server-enforced.** An Accepted job moves to Completed. Skipped steps and changes
    to a final status are rejected by the server; the saved record doesn't change.
-   Checks: `tests/test_transitions.py::test_rejected_transition_leaves_record_unchanged`. **Pending (Mo).**
+   Checks: `tests/test_transitions.py::test_rejected_transition_leaves_record_unchanged`. **Implemented and checked in PR #2.**
 4. **Same status everywhere + restart**, split into two explicit rules:
    - **4a · One source for display.** The queue and the request page both read the same saved
      record and render the next step through one shared helper, `display.next_step(status)`.
      No booking or price wording.
      Checks: `test_queue_and_request_page_use_same_next_step`,
      `test_next_step_never_promises_booking_or_price`, `test_queue_and_receipt_show_same_status`.
-     **Implemented, Checked** for Pending review; after transitions: Pending (Mo).
+     **Implemented, Checked** for Pending review; after transitions: verified in PR #2.
    - **4b · Restart durability.** Records live in a file-backed SQLite database
      (`instance/benchbolt.db` or `BENCHBOLT_DB`), never in memory. A new app process on the same
      file sees the same records and statuses.
      Checks: `test_record_survives_app_restart` (**Checked**);
-     `test_status_change_survives_restart` (**Pending, Mo**).
+     `test_status_change_survives_restart` (**verified in PR #2**).
 
 ## Change request (kit)
 
@@ -107,8 +107,8 @@ Introduce it only after the first working slice, and before the protected finish
 
 | Part | Owner | Reviewer | Status |
 |---|---|---|---|
-| A · Intake form, validation, success/error states, receipt, tests | Tom | Mo | Implemented, Checked by tests; Mo's review Pending |
-| B · Accept/decline/complete, server-side transition rules, tests pass | Mo | Tom | Pending; Tom wrote the expected tests as reviewer/QA |
+| A · Intake form, validation, success/error states, receipt, tests | Tom | Mo | Implemented, Checked by tests; AI-assisted intake check for Mo: 14 intake tests passed locally |
+| B · Accept/decline/complete, server-side transition rules, tests pass | Mo | Tom | Implemented, checked and merged in PR #2. Tom reviewed it and verified all 39 tests. |
 | Discovery and story agreement | Tom ran it; Mo confirms | Mo | Agreed with the simulated customer; Mo Pending |
 | Real classmate review → issue → fix → retest | Both | Both | Pending |
 
