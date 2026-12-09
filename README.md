@@ -27,9 +27,19 @@ inquiries are still in the queue.
 
 ## Try this task
 
-1. Log a city-bike inquiry with a preferred day, then find it in **Coordinator queue**.
-2. Try saving with a blank problem. Nothing should be saved.
-3. Restart the app and check that the inquiry is still there.
+About 10 minutes. You play two roles at the same shop. Each page says at the top who it's for.
+
+1. **As shop staff**, open **New inquiry** and log a made-up customer's request: a customer
+   reference like `Rider 12`, a bike type, a problem, and an optional preferred day. After you
+   save, the page should say it's saved and link to the coordinator queue.
+2. Try saving with a blank problem. Nothing should be saved, and you should see what to fix.
+3. **As the coordinator**, open **Coordinator queue**, find your inquiry, and open it by its ID.
+   Click **Accept**, then **Complete**. Check that the **Status history** shows both changes and
+   that the queue shows the same status.
+4. Stop and restart `python run.py`. The inquiry, its status and its history should still be there.
+
+Found something confusing? [Open an issue](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/new)
+with what you tried, what you expected, and what happened.
 
 ## Layout
 

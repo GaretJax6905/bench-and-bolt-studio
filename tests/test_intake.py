@@ -99,3 +99,25 @@ def test_record_survives_app_restart(db_path):
     assert "Rider 12" in page
     assert VALID["problem"] in page
     assert 'data-status="pending_review"' in page
+
+
+@pytest.mark.integration
+def test_pages_say_who_they_are_for_and_save_points_to_queue(client):
+    """Issue #3: a classmate couldn't tell which role they were playing or what 'Rider label' meant."""
+    form = client.get("/").get_data(as_text=True)
+    assert "For shop staff" in form
+    assert "Customer reference" in form
+    assert "Rider label" not in form
+
+    location = client.post("/inquiries", data=VALID).headers["Location"]
+    receipt = client.get(location).get_data(as_text=True)
+    assert "A coordinator will see this in the" in receipt
+    assert 'href="/queue"' in receipt
+
+    # The saved message is only for the fresh save, not every later visit.
+    later = client.get(location).get_data(as_text=True)
+    assert "data-saved" not in later
+
+    queue = client.get("/queue").get_data(as_text=True)
+    assert "For the shop coordinator" in queue
+    assert "Mo's slice (pending)" not in queue

@@ -2,11 +2,13 @@
 {% block title %}Coordinator queue{% endblock %}
 {% block content %}
 <h1>Coordinator queue</h1>
+<p class="note" data-audience><strong>For the shop coordinator:</strong> every inquiry staff log on the <a href="{{ url_for('intake_form') }}">New inquiry</a> page shows up here. Open one by its ID to accept, decline, or complete it and see its status history.</p>
 {% include "_error_banner.html" %}
 {% if inquiries %}
+<div class="table-wrap" role="region" aria-label="Inquiries (scrolls sideways on small screens)" tabindex="0">
 <table>
-  <caption class="hint">Oldest first. Starter view; status actions are Mo's slice (pending).</caption>
-  <thead><tr><th scope="col">ID</th><th scope="col">Rider</th><th scope="col">Bike</th><th scope="col">Problem</th><th scope="col">Preferred day</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
+  <caption class="hint">Oldest first. Open an ID to change its status.</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Customer ref.</th><th scope="col">Bike</th><th scope="col">Problem</th><th scope="col">Preferred day</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
   <tbody>
   {% for i in inquiries %}
   <tr data-id="{{ i.id }}">
@@ -21,6 +23,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p>No inquiries yet. <a href="{{ url_for('intake_form') }}">Log one</a>.</p>
 {% endif %}

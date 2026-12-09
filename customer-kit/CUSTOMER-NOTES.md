@@ -7,7 +7,7 @@ Kit source: [IS218 simulated-customer kit](https://keithwilliams.org/is218-studi
 Unzip the kit into this `customer-kit/` folder; keep this one notes file.
 
 - Team members / shared repository: Tom Moylan (GaretJax6905), Mo (moo29-sketch) · https://github.com/GaretJax6905/bench-and-bolt-studio
-- Selected scenario file and customer: `scenarios/repair-shop.md`, Maya Chen, Bench & Bolt (picked by Tom on 2026-12-06; **Mo to confirm**).
+- Selected scenario file and customer: `scenarios/repair-shop.md`, Maya Chen, Bench & Bolt (picked by Tom on 2026-12-06; **Mo confirmed** in issue #1).
 - Current stage / next conversation: Integrated build done; change request deferred (Dec 6). Next: final acceptance conversation using the kit's acceptance prompt, after the real classmate review.
 - Authoritative spec link: [SPEC.md](../SPEC.md)
 - Protected finishing week starts: Dec 2, 2026 (section schedule: demo week Dec 2–11).
@@ -28,7 +28,7 @@ with AI help, then reviewed and sent by Tom. Mo was not present and confirms bel
   dropped requests fastest with one coordinator screen. It skips building a public form with
   sign-in and permissions. It keeps the preferred day from looking like a booking. Tradeoff: riders can't
   submit on their own; that's Option B, deferred. *Simulated customer agreed.*
-- **Agreed stories (simulated customer agreed 2026-12-06; Mo to confirm):**
+- **Agreed stories (simulated customer agreed 2026-12-06; Mo confirmed in issue #1):**
   1. **Capture.** A new request saves as Pending review. A missing or invalid field saves nothing.
      The preferred day is shown only as a preference, never a booking.
   2. **Decide.** The coordinator moves a Pending review request to Accepted or Declined.

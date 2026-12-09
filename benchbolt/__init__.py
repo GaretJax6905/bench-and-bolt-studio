@@ -2,7 +2,7 @@
 
 import os
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, get_flashed_messages, redirect, render_template, request, url_for
 
 from . import store
 from .display import next_step
@@ -15,6 +15,8 @@ def create_app(db_path=None):
     app.config["DB_PATH"] = db_path or os.environ.get(
         "BENCHBOLT_DB", os.path.join(app.instance_path, "benchbolt.db")
     )
+    # Only used for the one-time "Saved" message after logging an inquiry.
+    app.secret_key = os.environ.get("BENCHBOLT_SECRET_KEY") or os.urandom(16)
     store.init_db(app.config["DB_PATH"])
 
     @app.context_processor
@@ -36,13 +38,14 @@ def create_app(db_path=None):
                 400,
             )
         new_id = store.create_inquiry(app.config["DB_PATH"], data)
+        flash("saved")
         return redirect(url_for("receipt", inquiry_id=new_id), code=303)
 
     @app.get("/inquiries/<int:inquiry_id>")
     def receipt(inquiry_id):
-        return render_receipt(inquiry_id)
+        return render_receipt(inquiry_id, just_saved="saved" in get_flashed_messages())
 
-    def render_receipt(inquiry_id, banner_error=None):
+    def render_receipt(inquiry_id, banner_error=None, just_saved=False):
         db_path = app.config["DB_PATH"]
         inquiry = store.get_inquiry(db_path, inquiry_id)
         if inquiry is None:
@@ -51,6 +54,7 @@ def create_app(db_path=None):
             "receipt.html",
             inquiry=inquiry,
             banner_error=banner_error,
+            just_saved=just_saved,
             allowed_statuses=store.ALLOWED_TRANSITIONS[inquiry["status"]],
             history=store.list_status_history(db_path, inquiry_id),
         )

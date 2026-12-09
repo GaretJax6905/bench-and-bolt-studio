@@ -27,9 +27,9 @@ def clean(form):
 
 def rider_label_rule(data):
     if not data["rider_label"]:
-        return "Rider label is required (use a synthetic label like 'Rider 12')."
+        return "Customer reference is required (a made-up label like 'Rider 12')."
     if len(data["rider_label"]) > RIDER_LABEL_MAX:
-        return f"Rider label must be {RIDER_LABEL_MAX} characters or fewer."
+        return f"Customer reference must be {RIDER_LABEL_MAX} characters or fewer."
     return None
 
 

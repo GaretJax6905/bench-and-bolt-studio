@@ -10,7 +10,7 @@ agreed · **Implemented** = code exists · **Checked** = a real test or run show
 
 ## Scope
 
-- **Agreed (simulated customer, 2026-12-06; Mo to confirm):** Option A · Staff intake. The coordinator
+- **Agreed (simulated customer, 2026-12-06; Mo confirmed in [#1](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/1)):** Option A · Staff intake. The coordinator
   enters walk-in inquiries, sees the queue and updates status. Runs locally for a trusted
   coordinator (not publicly hosted), so no sign-in is needed. If we ever host it publicly,
   coordinator actions need real server-side sign-in first.
@@ -74,7 +74,7 @@ and a separate guard ("flag editable only when status is pending_review") govern
 
 ## Stories
 
-Agreed with the simulated customer on 2026-12-06 (Mo to confirm). Agreement is not proof
+Agreed with the simulated customer on 2026-12-06 (Mo confirmed in #1). Agreement is not proof
 it works; the checks are.
 
 1. **Capture.** A new request saves as Pending review. A missing or invalid field saves nothing.

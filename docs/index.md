@@ -18,10 +18,10 @@ Legend: **Proposed**, **Agreed**, **Implemented**, **Checked**. "Simulated custo
 
 ## Review 1 — Plan {#review-1}
 
-- **Customer:** Bench & Bolt (`scenarios/repair-shop.md`). Picked by Tom; Mo to confirm.
+- **Customer:** Bench & Bolt (`scenarios/repair-shop.md`). Picked by Tom; Mo confirmed in [issue #1](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/1).
 - **Discovery (2026-12-06):** Tom interviewed the simulated customer (Claude playing Maya from the course kit; Tom's messages drafted with AI help and reviewed by Tom). Need: lost requests, so one coordinator queue with an honest status.
 - **Two options compared:** A · Staff intake vs. B · Rider intake. **Chose A, local:** it fixes dropped requests fastest with one screen, skips building a public form with sign-in and permissions, and keeps the preferred day from looking like a booking. *Simulated customer agreed.* Option B is deferred.
-- **Stories (agreed with the simulated customer; Mo to confirm):** 1 Capture · 2 Decide · 3 Complete, server-enforced · 4 Same status everywhere + restart. Details and checks are in the [SPEC](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/SPEC.md#stories).
+- **Stories (agreed with the simulated customer; Mo confirmed in issue #1):** 1 Capture · 2 Decide · 3 Complete, server-enforced · 4 Same status everywhere + restart. Details and checks are in the [SPEC](https://github.com/GaretJax6905/bench-and-bolt-studio/blob/main/SPEC.md#stories).
 - **Data and statuses:** Pending review → Accepted | Declined; Accepted → Completed; Completed and Declined are final. Accepted ≠ booked or charged.
 - **Deferred:** status filter, rider intake. **Open questions:** daily volume, rider channels, rush rules, floor devices.
 - **Owners and reviewers:** Tom = A (intake), reviewed by Mo; Mo = B (transitions), reviewed by Tom.
@@ -55,7 +55,7 @@ Legend: **Proposed**, **Agreed**, **Implemented**, **Checked**. "Simulated custo
 ## Review 4 — Improve and Hand Off {#review-4}
 
 - **Setup steps and one task to try:** [README](https://github.com/GaretJax6905/bench-and-bolt-studio#try-this-task).
-- **Real peer issue → fix → retest:** Pending.
+- **Real peer issue → fix → retest:** A classmate (Jefferson2036-droid) ran the accept → complete → history task in [issue #3](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/3). Accept, Complete and history worked. Confusing: what "Rider label" meant, which role they were playing, and the jump from the form to the queue; the README task also didn't match. **Acted:** each page now says who it's for, "Rider label" became "Customer reference" with an explanation, saving shows "Saved. A coordinator will see this in the queue" with a link, and the README task matches. Covered by `tests/test_intake.py::test_pages_say_who_they_are_for_and_save_points_to_queue`. **Retest:** Pending (classmate retry on #3).
 - **Stories checked with the simulated customer (labeled separately):** Pending.
 - **Tests, each teammate's contribution, who checked it, what still needs work:** Pending.
 - **Changed:** · **Checked:** · **Next:**

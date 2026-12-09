@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}New inquiry{% endblock %}
 {% block content %}
-<h1>Log a walk-in repair inquiry</h1>
+<h1>Log a customer's walk-in repair inquiry</h1>
+<p class="note" data-audience><strong>For shop staff:</strong> a customer is at the counter. Enter their repair request here. After you save it, it goes to the <strong>Coordinator queue</strong> (top menu), where the shop coordinator accepts or declines it.</p>
 
 {% if errors %}
 <div class="errors" role="alert" id="form-errors">
@@ -11,9 +12,9 @@
 {% endif %}
 
 <form method="post" action="{{ url_for('create_inquiry') }}" novalidate>
-  <label for="rider_label">Rider label</label>
+  <label for="rider_label">Customer reference</label>
   <input id="rider_label" name="rider_label" maxlength="40" value="{{ form.get('rider_label', '') }}" aria-describedby="rider_hint">
-  <p class="hint" id="rider_hint">Synthetic label only, e.g. "Rider 12". No real names or contact details.</p>
+  <p class="hint" id="rider_hint">A made-up label the shop uses to tell customers apart, e.g. "Rider 12". Not a real name or contact details.</p>
 
   <label for="bike_type">Bike type</label>
   <select id="bike_type" name="bike_type">
