@@ -111,8 +111,8 @@ instead. Impact estimate and reason are in CUSTOMER-NOTES. The planned behavior 
 |---|---|---|---|
 | A · Intake form, validation, success/error states, receipt, tests | Tom | Mo | Implemented, Checked by tests; AI-assisted intake check for Mo: 14 intake tests passed locally |
 | B · Accept/decline/complete, server-side transition rules, tests pass | Mo | Tom | Implemented, checked and merged in PR #2. Tom reviewed it and verified all 39 tests. |
-| Discovery and story agreement | Tom ran it; Mo confirms | Mo | Agreed with the simulated customer; Mo Pending |
-| Real classmate review → issue → fix → retest | Both | Both | Pending |
+| Discovery and story agreement | Tom ran it; Mo confirmed | Mo | Agreed with the simulated customer; Mo agreed on [#1](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/1) (Dec 6) |
+| Real classmate review → issue → fix → retest | Both | Both | Done: [#3](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/3) → 57eea39 → classmate retry passed (Dec 8) |
 
 ## Design decisions
 

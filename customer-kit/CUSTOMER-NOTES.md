@@ -51,7 +51,7 @@ with AI help, then reviewed and sent by Tom. Mo was not present and confirms bel
   rider messaging channels; priority/rush rules vs. first-in-first-out; shop-floor devices.
 - **Design/development/QA owners and cross-reviewers:** Tom = A (intake), reviewed by Mo;
   Mo = B (decisions/transitions), reviewed by Tom. See [SPEC.md](../SPEC.md#team-plan).
-- **Mo's confirmation:** Pending. Comment on the team issue to agree or propose changes.
+- **Mo's confirmation:** Agreed on [issue #1](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/1) (Dec 6).
 
 ## Change request: Introduced Dec 6, 2026 — Deferred
 
@@ -74,13 +74,29 @@ with AI help, then reviewed and sent by Tom. Mo was not present and confirms bel
   promise; the flag is first on the later list.
 - Actual implementation / check evidence: none (deferred). Nothing is claimed as built.
 
-## Final acceptance: Pending
+## Final acceptance: Conditionally accepted (simulated)
 
-- Chosen revision / reproducible setup: Pending.
-- Happy path, rejected action and restart evidence: Not yet evidenced.
-- Simulated customer's acceptance / remaining gaps: Pending.
-- Real peer issue, meaningful change and retest: Not yet evidenced; AI is not a peer.
-- Each member's actual contribution and AI/starter help: Pending.
+Run Dec 8, 2026 in customer mode (Claude playing Maya at Tom's request) using the scenario's final
+prompt. The customer reviewed the evidence below; she did not run anything herself. *Simulated scope
+feedback, not proof the code works and not a real client's endorsement.*
+
+- **Chosen revision / reproducible setup:** `main` @ 3c2edb7; setup in the README ("Setup (reproducible)").
+- **Happy path, rejected action and restart evidence (actual checks, Dec 8):** `checks/integrated_journey.py`
+  in real Chrome: a city-bike inquiry Pending review → Accept → Complete with both steps in history; a forged
+  Pending review → Completed request refused with 409 and the error banner, record unchanged; after stopping and
+  restarting the app on the same database, the completed inquiry, its history and a pending inquiry were
+  unchanged and the queue matched each request page. **13/13.** Also `pytest` 40 passed and keyboard/phone 10/10.
+- **Follow-up flag:** not shown. Deferred Dec 6 (finishing week), as recorded above.
+- **Simulated customer's acceptance / remaining gaps:** accepts the four stories for this first version,
+  **on condition** that it stays on the shop computer until real sign-in exists and the follow-up flag stays first
+  on the later list. Still unverified in her words: a coordinator using it for a real day, and anything about riders
+  submitting on their own.
+- **Real peer issue, meaningful change and retest:** [issue #3](https://github.com/GaretJax6905/bench-and-bolt-studio/issues/3)
+  (classmate Jefferson2036-droid) → 57eea39 (who each page is for, "Customer reference", saved message, README task)
+  → classmate retried by hand: *"Nothing confusing this time."*
+- **Each member's actual contribution and AI/starter help:** see the project record, Review 4 table. Tom's
+  code and checks were drafted with Claude and reviewed by Tom; Tom's PR review and Mo's intake check were
+  AI-assisted, as labeled there.
 
 Keep proposed, agreed, implemented and checked distinct. A recorded agreement
 is not a passing test. A passing test is not evidence of a real human review.
